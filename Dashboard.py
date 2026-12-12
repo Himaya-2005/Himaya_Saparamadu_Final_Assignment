@@ -43,3 +43,65 @@ with st.container(border=True):
     remaining_balance = income_total - expense_total
     st.metric("Remaining Balance (€)",remaining_balance)
 
+# Use of two columns
+col3, col4 = st.columns(2)
+
+# Use of a container with borders to display the income distribution chart
+with col3:
+    with st.container (border=True):
+        # Give a subheading
+        st.subheader("Income Distribution")
+
+        # Search for the income transactions
+        income_data = transactions[transactions["Transaction Type"] == "Income"]
+        # Group the income transactions based on their categories
+        income_categories = income_data.groupby("Category")["Amount"].sum()
+        # Get the category names
+        income_labels = income_categories.index
+        # Get the amounts of the categories
+        income_amounts = income_categories.values
+
+        # Use of PASTEL colors for the charts using the seaborn-module
+        income_colors = sns.color_palette('pastel')
+
+        # Create a pie chart using matplotlib-module for income distribution
+        fig,ax = plt.subplots()
+        # Specify the amounts,labels,colors,autopct(percentages)
+        # and font size to design the pie chart
+        plt.pie (income_amounts,
+                 labels=income_labels,
+                 colors=income_colors,
+                 autopct="%1.1f%%",
+                 textprops={'fontsize':6})
+        # Display the chart in GUI-based application
+        st.pyplot(fig)
+
+# Use of a container with borders to display the expense distribution chart
+with col4:
+    with st.container(border=True):
+        # Give the subheading
+        st.subheader("Expense Distribution")
+
+        # Search for the expense transactions
+        expense_data = transactions[transactions["Transaction Type"] == "Expense"]
+        # Group the expense transactions based on their categories
+        expense_categories = expense_data.groupby("Category")["Amount"].sum()
+        # Get the category names
+        expense_labels = expense_categories.index
+        # Get the amounts of the categories
+        expense_amounts = expense_categories.values
+        # Use of PASTEL colors for the charts using the seaborn-module
+        expense_colors = sns.color_palette('pastel')
+
+        # Create a pie chart using matplotlib-module for expense distribution
+        fig,ax = plt.subplots()
+        # Specify the amounts,labels,colors,autopct(percentages)
+        # and font size to design the pie chart
+        plt.pie (expense_amounts,
+                 labels=expense_labels,
+                 colors=expense_colors,
+                 autopct="%1.1f%%",
+                 textprops={'fontsize':6})
+        # Display the pie chart in the application
+        st.pyplot(fig)
+
