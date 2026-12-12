@@ -117,3 +117,42 @@ with col2:
                 st.session_state.transactions.to_json("transactions.json",
                                                       orient = "records")
                 st.success("✔ Transaction Added!!")
+
+st.divider()
+
+st.subheader("🕒 Recent Transaction History")
+
+# Display the data stored using a table format
+st.dataframe(st.session_state.transactions,use_container_width=True)
+
+st.divider()
+
+st.subheader("🗑️ Delete Transactions")
+
+# Store the transactions in an empty list
+transaction_entries = []
+
+with st.container(border=True):
+    # Use of FOR-LOOP to go through every row in the DataFrame
+    # and the get the index and transaction data
+    for index,row in st.session_state.transactions.iterrows():
+        transaction_entry = (f"{row['Date']} - "
+                             f"{row['Transaction Type']} - "
+                             f"{row['Category']} - "
+                             f"€{row['Amount']} - "
+                             f"{row['Description']}")
+        transaction_entries.append(transaction_entry)
+
+    # Display the transactions using streamlit selectbox
+    delete_transaction = st.selectbox("Transactions To Delete",
+                                  transaction_entries)
+
+    # IF STATEMENT => When the user clicks the button
+    if st.button("Delete Transaction"):
+        # Find the index of the transaction the user wants to delete
+        delete_index = transaction_entries.index(delete_transaction)
+        # Delete the chosen transaction from the DataFrame using the index of transaction
+        st.session_state.transactions = (st.session_state.transactions.drop(delete_index))
+        # Save the file edited file and rerun it again
+        st.session_state.transactions.to_json("transactions.json",orient="records")
+        st.rerun()
