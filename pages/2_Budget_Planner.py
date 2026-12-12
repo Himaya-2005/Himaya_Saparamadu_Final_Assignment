@@ -53,3 +53,27 @@ if st.button("Add"):
         st.session_state.budget.to_json("budget.json",
                                         orient="records")
         st.success("Added Successfully!!!")
+
+st.divider()
+
+st.subheader(" ⌨️ Recent Monthly Budget Entries")
+
+# Use of FOR-LOOP to run every row and get the index values and entry details
+for index, row in st.session_state.budget.iterrows():
+
+
+    col1, col2 = st.columns([4,1])
+
+    # First column => Display the entries within containers using streamlit write
+    with col1:
+            with st.container(border=True):
+                st.write(f"**{row['Date of Entry']}** - {row['Category']} "
+                         f"- €{row['Allocated Amount']} - {row['Description']}")
+
+    # SECOND COLUMN => Allows the user to delete an entry
+    # and rerun to generate the new result
+    with col2:
+            if st.button("🗑️", key=f"delete_{index}"):
+                st.session_state.budget = st.session_state.budget.drop(index)
+                st.session_state.budget.to_json("budget.json",orient="records")
+                st.rerun()
