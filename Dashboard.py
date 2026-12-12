@@ -105,3 +105,46 @@ with col4:
         # Display the pie chart in the application
         st.pyplot(fig)
 
+# Use of a divider
+st.divider()
+
+# Provide a subheading
+st.subheader("🔍 Budget Tracker")
+
+# Use of try and except statements
+# TRY STATEMENT => Open and read the JSON file
+# and load the data from the file
+try:
+    with open("data/budget_tracker.json", "r") as file:
+        budget_tracker = json.load(file)
+# EXCEPT STATEMENT => If the file does not exist, set the monthly budget as 100
+except:
+    budget_tracker = 100
+
+with st.container(border=True):
+    # Create a number input box for the user to set the monthly budget
+    # The minimum value is 100
+    budget_tracker = st.number_input("Set Monthly Budget (€)",
+                                     min_value=100,
+                                     value=budget_tracker)
+    # IF STATEMENT => When the user clicks on "SAVE BUDGET" button,
+    # open the file would be in WRITE mode.
+    # Then the entered budget would be saved in the file
+    if st.button("Save Budget"):
+        with open("data/budget_tracker.json", "w")as file:
+            json.dump(budget_tracker,file)
+
+    # Now, calculate the percentage of monthly budget that has been spent
+    budget_tracker_percentage = expense_total/ budget_tracker * 100
+    # IF STATEMENT => When the percentage is 95 or more,
+    # a warning sign with the total expenses would be displayed using streamlit error
+    if budget_tracker_percentage >= 95:
+        st.error(f"**🛑 WARNING : €{expense_total} spent out of €{budget_tracker}"
+                 f"({round(budget_tracker_percentage)}%)**")
+
+    # ELSE STATEMENT => Just a message would be displayed
+    # using streamlit success to showcase
+    # the total expenses and percentage of monthly budget
+    else:
+        st.success(f"**✅ €{expense_total} spent out of €{budget_tracker}"
+                   f"({round(budget_tracker_percentage)}%)**")
